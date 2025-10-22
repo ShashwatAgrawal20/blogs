@@ -1,0 +1,19 @@
+name: Trigger Portfolio Build
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    if: contains(github.event.issue.labels.*.name, 'blog-post')
+
+    steps:
+      - name: Trigger portfolio rebuild
+        run: |
+          curl -X POST \
+            -H "Accept: application/vnd.github.v3+json" \
+            -H "Authorization: token ${{ secrets.PORTFOLIO_PAT }}" \
+            https://api.github.com/repos/ShashwatAgrawal20/portfolio/dispatches \
+            -d '{"event_type":"blog-updated"}'
